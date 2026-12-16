@@ -6,3 +6,5 @@ El selector nativo es la acción principal; el ejemplo es secundario. Las métri
 Tokens: papel #f5f3ed, tinta #171d30, azul #243c95, foco #865200. Georgia editorial para títulos; texto de sistema para lectura. Controles de 44 px, foco visible, distribución adaptable. Referencias: [GOV.UK — Button](https://design-system.service.gov.uk/components/button/) y [Carbon — Empty states](https://v10.carbondesignsystem.com/patterns/empty-states-pattern/).
 
 Hitos: 0.1 importa, resume, filtra e inspecciona; 0.2 añade búsqueda y agrupación; 0.3 compara dos informes localmente; 1.0 amplía la matriz de variantes JUnit y las pruebas de accesibilidad.
+
+**Comparación disponible:** ejecución actual (sección 01) + ejecución anterior (sección 02) → cantidades por categoría → filtro → estado anterior/actual. El ejemplo doble carga ambas ejecuciones. Los grupos ambiguos indican el motivo y cantidades, sin asociar casos duplicados. Un error de lectura conserva el último reporte válido; ambas listas paginan de a 40. Estado verbal además del color, controles nativos y actualización anunciada sin mover el foco.

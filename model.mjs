@@ -14,7 +14,14 @@ export function parseReport(xml, Parser = globalThis.DOMParser) {
     const detail = ['error','failure','skipped'].map(x=>children.find(el=>el.localName===x)).find(Boolean);
     const status = detail?.localName === 'failure' ? 'failed' : detail?.localName ?? 'passed';
     const duration = Number(node.getAttribute('time'));
-    return { name:node.getAttribute('name') || 'Sin nombre', suite:node.getAttribute('classname') || node.parentElement.getAttribute('name') || 'Sin grupo', status, seconds:Number.isFinite(duration)&&duration>=0?duration:0,
+    const name=node.getAttribute('name') || '';
+    const classname=node.getAttribute('classname') || '';
+    const suitePath=[];
+    for(let parent=node.parentElement;parent?.localName==='testsuite';parent=parent.parentElement){
+      suitePath.push(parent.getAttribute('name') || '');
+    }
+    const identity=name.trim() ? JSON.stringify([suitePath.reverse(),classname,name]) : null;
+    return { name:name || 'Sin nombre', identity, suite:classname || node.parentElement.getAttribute('name') || 'Sin grupo', status, seconds:Number.isFinite(duration)&&duration>=0?duration:0,
       detail:detail ? [detail.getAttribute('message'), detail.textContent.trim()].filter(Boolean).join('\n').slice(0,12000) : '' };
   });
 }
@@ -22,4 +29,34 @@ export function summarize(cases) {
   const totals = { passed:0, failed:0, error:0, skipped:0 };
   for (const item of cases) totals[item.status]++;
   return totals;
+}
+
+export const changeLabels = {new:'Nuevos fallos',fixed:'Corregidos',persistent:'Fallos persistentes',missing:'No aparecen ahora',ambiguous:'Sin emparejar',other:'Sin alerta de fallo'};
+const bad=status=>status==='failed'||status==='error';
+export function compareReports(before,after){
+  const groups=new Map(), changes=[];
+  for(const [side,cases] of [['before',before],['after',after]]){
+    for(const item of cases){
+      if(item.identity==null){
+        changes.push({kind:'ambiguous',before:side==='before'?[item]:[],after:side==='after'?[item]:[],reason:'Caso sin nombre'});
+        continue;
+      }
+      if(!groups.has(item.identity))groups.set(item.identity,{before:[],after:[]});
+      groups.get(item.identity)[side].push(item);
+    }
+  }
+  for(const pair of groups.values()){
+    const {before,after}=pair;
+    const prev=before[0]?.status, next=after[0]?.status;
+    let kind='other',reason='';
+    if(before.length>1||after.length>1){kind='ambiguous';reason='Identidad repetida en al menos un informe';}
+    else if(!after.length)kind='missing';
+    else if(bad(prev)&&bad(next))kind='persistent';
+    else if(bad(prev)&&next==='passed')kind='fixed';
+    else if(bad(next))kind='new';
+    else if(bad(prev)&&next==='skipped')reason='Omitida ahora: no se comprobó la corrección';
+    changes.push({...pair,kind,reason});
+  }
+  const rank=Object.keys(changeLabels);
+  return changes.sort((a,b)=>rank.indexOf(a.kind)-rank.indexOf(b.kind));
 }
