@@ -1,4 +1,4 @@
-import {LIMIT, parseReport, statuses, summarize} from './model.mjs';
+import {LIMIT, parseReport, statuses, summarize, compareReports, changeLabels} from './model.mjs';
 const $ = id => document.getElementById(id);
 const demo = `<testsuites><testsuite name="Operaciones de inventario">
 <testcase name="Agregar producto" time="0.02"/><testcase name="Bloquear stock negativo" time="0.04"><failure message="El saldo no coincide">Esperado: 0\nRecibido: -1</failure></testcase>
@@ -8,6 +8,7 @@ const demo = `<testsuites><testsuite name="Operaciones de inventario">
 const labels = {passed:'Correctas',failed:'Fallidas',error:'Errores',skipped:'Omitidas'};
 const formatter = new Intl.NumberFormat('es-CO', {maximumFractionDigits:3});
 let data = null, generation = 0, page = 0;
+let baseline = null, baselineGeneration = 0, comparisonPage = 0, changes = [];
 const pageSize = 40;
 function el(tag, text, clazz) { const n=document.createElement(tag); n.textContent=text; if(clazz)n.className=clazz; return n; }
 function render() {
@@ -32,7 +33,7 @@ function render() {
   $('page').textContent='Página '+(page+1)+' de '+pages;
   $('notice').textContent=cases.length+' de '+data.length+' casos';
 }
-function load(xml) { const parsed=parseReport(xml); data=parsed; page=0; $('filter').value='all'; $('error').textContent=''; render(); }
+function load(xml) { const parsed=parseReport(xml); data=parsed; page=0; $('filter').value='all'; $('error').textContent=''; render(); resetComparison(); }
 $('demo').addEventListener('click',()=>{ generation++; $('file').value=''; load(demo); });
 $('file').addEventListener('change', async () => {
   const request=++generation, f=$('file').files[0]; if(!f)return;
@@ -45,3 +46,59 @@ $('file').addEventListener('change', async () => {
 $('filter').addEventListener('change',()=>{page=0;render();});
 $('previous').addEventListener('click',()=>{page--;render();});
 $('next').addEventListener('click',()=>{page++;render();});
+
+function resetComparison(){
+  changes = data && baseline ? compareReports(baseline,data) : [];
+  comparisonPage=0;
+  renderComparison();
+}
+function renderComparison(){
+  $('comparison').hidden=!data||!baseline;
+  if(!data||!baseline){
+    $('compare-status').textContent=(data?'Falta el informe anterior.':baseline?'Falta el informe actual.':'Carga ambas ejecuciones para compararlas.');
+    return;
+  }
+  const active=$('comparison-filter').value;
+  const visible=changes.filter(x=>active==='all'||x.kind===active);
+  const counts=Object.fromEntries(Object.keys(changeLabels).map(key=>[key,0]));
+  for(const item of changes)counts[item.kind]++;
+  $('comparison-summary').replaceChildren(...Object.entries(changeLabels).map(([key,label])=>{
+    const box=el('div','','metric');box.append(el('dt',label),el('dd',counts[key]));return box;
+  }));
+  $('compare-status').textContent=`${visible.length} de ${changes.length} grupos de casos. Informe anterior: ${baseline.length} casos; actual: ${data.length}.`;
+  $('comparison-empty').hidden=!!visible.length;
+  $('comparison-items').replaceChildren(...visible.slice(comparisonPage*pageSize,(comparisonPage+1)*pageSize).map(change=>{
+    const item=change.after[0]??change.before[0],li=el('li','','case');
+    const side=cases=>cases.length===1?statuses[cases[0].status]:cases.length?`${cases.length} casos`:'No figura';
+    li.append(el('strong',item.name),el('p',item.suite,'suite'),
+      el('p',`${changeLabels[change.kind]} · Antes: ${side(change.before)} · Ahora: ${side(change.after)}`,'comparison-detail'));
+    if(change.reason)li.append(el('p',change.reason,'suite'));
+    return li;
+  }));
+  const pages=Math.max(1,Math.ceil(visible.length/pageSize));
+  $('comparison-pages').hidden=pages===1;$('comparison-prev').disabled=comparisonPage===0;$('comparison-next').disabled=comparisonPage+1>=pages;
+  $('comparison-page').textContent=`Página ${comparisonPage+1} de ${pages}`;
+}
+$('baseline-file').addEventListener('change',async()=>{
+  const request=++baselineGeneration, file=$('baseline-file').files[0];if(!file)return;
+  $('baseline-file').value='';$('baseline-error').textContent='';
+  try{
+    if(file.size>LIMIT)throw Error('El informe supera 2 MB.');
+    const xml=await file.text();if(request!==baselineGeneration)return;
+    baseline=parseReport(xml);resetComparison();
+  }catch(err){if(request===baselineGeneration)$('baseline-error').textContent='No se importó el informe anterior: '+err.message;}
+});
+$('compare-demo').addEventListener('click',()=>{
+  generation++;baselineGeneration++;$('file').value='';$('baseline-file').value='';$('baseline-error').textContent='';
+  baseline=parseReport(`<testsuite name="Operaciones de inventario">
+    <testcase name="Agregar producto"><failure message="Datos incompletos"/></testcase>
+    <testcase name="Bloquear stock negativo"/>
+    <testcase name="Exportar reporte"><error message="No disponible"/></testcase>
+    <testcase name="Caso retirado"/>
+    <testcase name="Validar referencia"/><testcase name="Validar referencia"/>
+  </testsuite>`);
+  $('comparison-filter').value='all';load(demo);
+});
+$('comparison-filter').addEventListener('change',()=>{comparisonPage=0;renderComparison();});
+$('comparison-prev').addEventListener('click',()=>{comparisonPage--;renderComparison();});
+$('comparison-next').addEventListener('click',()=>{comparisonPage++;renderComparison();});

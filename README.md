@@ -15,3 +15,6 @@ Abre http://localhost:8000 y elige **Cargar informe de ejemplo** o un XML propio
 Para probar el flujo web: instala Playwright para Python y ejecuta
 `CHROMIUM=/ruta/a/chromium python tests/smoke.py`. Se usa un servidor local
 efímero y no se necesita una conexión para correr la prueba.
+
+## Comparación
+Carga el informe actual arriba y el anterior en **Comparación de informes**, o usa **Comparar informes de ejemplo**. La identidad usa ruta de suites, clase y nombre exacto. Si faltó el nombre o la identidad se repite, no se adivina la pareja. Los estados «fallida» y «error» son fallos: uno previo se considera corregido solo al pasar; omitido no equivale a corregido. Un fallo de un caso que no figuraba antes aparece como nuevo. Los casos ausentes se muestran aparte, sin afirmar por qué faltan. No se transmiten archivos. Pruebas de comparación: `node --test tests/compare.test.mjs`.
