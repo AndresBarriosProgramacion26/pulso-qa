@@ -22,3 +22,16 @@ test('conserva conteos de duplicados sin inferir emparejamientos',()=>{
  assert(csv.includes('"Sin emparejar","Café / Módulo","Caja","x","Correcta: 1; Fallida: 1","Error","2","1"'));
  assert.equal(selectComparison(compareReports(start,end),'fixed').length,0);
 });
+test('busca nombre, clase y ruta sin cambiar identidades ni leer diagnósticos',()=>{
+ const missing=make('Cálculo anterior','failed',{suitePath:['Ejecución','Importación'],classname:'Catálogo',detail:'SECRETO'});
+ const fresh=make('Calculo anterior','error',{suitePath:['Novedades'],classname:'Tareas',detail:'SECRETO'});
+ const groups=compareReports([missing],[fresh]);
+ assert.equal(groups.length,2);
+ assert.equal(selectComparison(groups,'all',' CALCULO ').length,2);
+ assert.equal(selectComparison(groups,'missing','catalogo')[0].before[0],missing);
+ assert.equal(selectComparison(groups,'missing','ejecucion / importacion').length,1);
+ assert.equal(selectComparison(groups,'new','importacion').length,0);
+ assert.equal(selectComparison(groups,'all','secreto').length,0);
+ const csv=comparisonCSV(selectComparison(groups,'missing','Calculo'));
+ assert(csv.includes('Cálculo anterior')&&!csv.includes('Novedades')&&!csv.includes('SECRETO'));
+});

@@ -61,8 +61,9 @@ function renderComparison(){
     $('compare-status').textContent=(data?'Falta el informe anterior.':baseline?'Falta el informe actual.':'Carga ambas ejecuciones para compararlas.');
     return;
   }
-  const active=$('comparison-filter').value;
-  const visible=selectComparison(changes,active);
+  const picked=$('comparison-filter').value,search=$('comparison-search').value;
+  const visible=selectComparison(changes,picked,search);
+  $('comparison-clear').disabled=!search;
   $('comparison-download').disabled=!visible.length;
   const counts=Object.fromEntries(Object.keys(changeLabels).map(key=>[key,0]));
   for(const item of changes)counts[item.kind]++;
@@ -71,6 +72,7 @@ function renderComparison(){
   }));
   $('compare-status').textContent=`${visible.length} de ${changes.length} grupos de casos. Informe anterior: ${baseline.length} casos; actual: ${data.length}.`;
   $('comparison-empty').hidden=!!visible.length;
+  $('comparison-empty').textContent=search.trim()?'No hay casos que coincidan con la búsqueda y el tipo.':'No hay casos en esta categoría.';
   $('comparison-items').replaceChildren(...visible.slice(comparisonPage*pageSize,(comparisonPage+1)*pageSize).map(change=>{
     const item=change.after[0]??change.before[0],li=el('li','','case');
     const side=cases=>cases.length===1?statuses[cases[0].status]:cases.length?`${cases.length} casos`:'No figura';
@@ -101,15 +103,20 @@ $('compare-demo').addEventListener('click',()=>{
     <testcase name="Caso retirado"/>
     <testcase name="Validar referencia"/><testcase name="Validar referencia"/>
   </testsuite>`);
-  $('comparison-filter').value='all';load(demo);
+  $('comparison-filter').value='all';$('comparison-search').value='';load(demo);
 });
-$('comparison-filter').addEventListener('change',()=>{comparisonPage=0;renderComparison();});
+function filterComparison(){comparisonPage=0;renderComparison();}
+$('comparison-filter').addEventListener('change',filterComparison);
+$('comparison-search').addEventListener('input',filterComparison);
+$('comparison-clear').addEventListener('click',()=>{
+ $('comparison-search').value='';$('comparison-search').focus();filterComparison();
+});
 $('comparison-prev').addEventListener('click',()=>{comparisonPage--;renderComparison();});
 $('comparison-next').addEventListener('click',()=>{comparisonPage++;renderComparison();});
 
 $('comparison-download').addEventListener('click',()=>{
   if(!data||!baseline)return;
-  const rows=selectComparison(changes,$('comparison-filter').value);
+  const rows=selectComparison(changes,$('comparison-filter').value,$('comparison-search').value);
   if(!rows.length)return;
   const url=URL.createObjectURL(new Blob([comparisonCSV(rows)],{type:'text/csv;charset=utf-8'}));
   const link=el('a','');link.href=url;link.download='pulso-qa-comparacion.csv';

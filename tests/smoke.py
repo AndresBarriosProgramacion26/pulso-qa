@@ -55,11 +55,18 @@ try:
         page.locator("#comparison-filter").select_option("new")
         assert "local" in page.locator("#comparison-items").inner_text()
         base=b'<testsuite name="Operaciones"><testcase name="Referencia"/></testsuite>'
-        testcase=''.join(f'<testcase classname="Módulo" name="Caso {i}"><error message="PRIVATE_TRACE">PRIVATE_STACK</error></testcase>' for i in range(46))
+        testcase=''.join(f'<testcase classname="Módulo" name="Café {i}"><error message="PRIVATE_TRACE">PRIVATE_STACK</error></testcase>' for i in range(46))
         set_xml("#baseline-file",base)
         page.get_by_text("Informe anterior: 1 casos",exact=False).wait_for()
-        set_xml("#file",('<testsuite name="Operaciones">'+testcase+'</testsuite>').encode())
-        page.get_by_text("46 de 47 grupos",exact=False).wait_for()
+        set_xml("#file",('<testsuite name="Operaciones">'+testcase+'<testcase classname="Módulo" name="Venta"><failure/></testcase></testsuite>').encode())
+        page.get_by_text("47 de 48 grupos",exact=False).wait_for()
+        page.locator("#comparison-next").press("Enter")
+        assert page.locator("#comparison-page").inner_text().startswith("Página 2")
+        search = page.get_by_role("searchbox",name="Buscar prueba, suite o clase")
+        search.fill("CAFE")
+        assert search.evaluate("el=>el===document.activeElement")
+        assert page.locator("#comparison-page").inner_text().startswith("Página 1")
+        page.get_by_text("46 de 48 grupos",exact=False).wait_for()
         assert page.locator("#comparison-items li").count()<46
         with page.expect_download() as event:
             export.press("Enter")
@@ -67,8 +74,13 @@ try:
         assert dl.suggested_filename=="pulso-qa-comparacion.csv"
         with dl.path().open(encoding="utf-8-sig",newline="") as handle:
             rows=list(csv.DictReader(handle))
-        assert len(rows)==46 and all(x["Cambio"]=="Nuevos fallos" and x["Clase"]=="Módulo" and x["Antes"]=="No figura" and x["Ahora"]=="Error" for x in rows)
+        assert len(rows)==46 and all(x["Cambio"]=="Nuevos fallos" and x["Clase"]=="Módulo" and x["Prueba"].startswith("Café ") and x["Antes"]=="No figura" and x["Ahora"]=="Error" for x in rows)
         assert "PRIVATE" not in dl.path().read_text()
+        search.fill("PRIVATE_TRACE")
+        assert export.is_disabled()
+        page.get_by_role("button",name="Limpiar búsqueda").press("Enter")
+        assert search.evaluate("el=>el===document.activeElement")
+        assert export.is_enabled()
         page.locator("#comparison-filter").select_option("fixed")
         assert export.is_disabled()
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
