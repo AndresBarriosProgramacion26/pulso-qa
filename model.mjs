@@ -20,8 +20,9 @@ export function parseReport(xml, Parser = globalThis.DOMParser) {
     for(let parent=node.parentElement;parent?.localName==='testsuite';parent=parent.parentElement){
       suitePath.push(parent.getAttribute('name') || '');
     }
-    const identity=name.trim() ? JSON.stringify([suitePath.reverse(),classname,name]) : null;
-    return { name:name || 'Sin nombre', identity, suite:classname || node.parentElement.getAttribute('name') || 'Sin grupo', status, seconds:Number.isFinite(duration)&&duration>=0?duration:0,
+    suitePath.reverse();
+    const identity=name.trim() ? JSON.stringify([suitePath,classname,name]) : null;
+    return { name:name || 'Sin nombre', identity, suitePath, classname, suite:classname || node.parentElement.getAttribute('name') || 'Sin grupo', status, seconds:Number.isFinite(duration)&&duration>=0?duration:0,
       detail:detail ? [detail.getAttribute('message'), detail.textContent.trim()].filter(Boolean).join('\n').slice(0,12000) : '' };
   });
 }

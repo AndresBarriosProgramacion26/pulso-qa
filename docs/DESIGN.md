@@ -8,3 +8,5 @@ Tokens: papel #f5f3ed, tinta #171d30, azul #243c95, foco #865200. Georgia editor
 Hitos: 0.1 importa, resume, filtra e inspecciona; 0.2 añade búsqueda y agrupación; 0.3 compara dos informes localmente; 1.0 amplía la matriz de variantes JUnit y las pruebas de accesibilidad.
 
 **Comparación disponible:** ejecución actual (sección 01) + ejecución anterior (sección 02) → cantidades por categoría → filtro → estado anterior/actual. El ejemplo doble carga ambas ejecuciones. Los grupos ambiguos indican el motivo y cantidades, sin asociar casos duplicados. Un error de lectura conserva el último reporte válido; ambas listas paginan de a 40. Estado verbal además del color, controles nativos y actualización anunciada sin mover el foco.
+
+**Reporte CSV de comparación:** filtro → resumen de grupos → descarga local de todo el filtro, sin aplicar la paginación. Sin coincidencias se deshabilita el botón. Los nombres de prueba, suite y clase permiten localizar el grupo; no se copian diagnósticos ni nombres de archivos. Las identidades ambiguas muestran conteos por lado sin inferir parejas. Escapa comillas y trata prefijos de fórmulas como texto.

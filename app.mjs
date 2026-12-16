@@ -1,3 +1,4 @@
+import {selectComparison,comparisonCSV} from './comparison-csv.mjs';
 import {LIMIT, parseReport, statuses, summarize, compareReports, changeLabels} from './model.mjs';
 const $ = id => document.getElementById(id);
 const demo = `<testsuites><testsuite name="Operaciones de inventario">
@@ -54,12 +55,15 @@ function resetComparison(){
 }
 function renderComparison(){
   $('comparison').hidden=!data||!baseline;
+  $('comparison-download').disabled=true;
+  $('comparison-export-status').textContent='';
   if(!data||!baseline){
     $('compare-status').textContent=(data?'Falta el informe anterior.':baseline?'Falta el informe actual.':'Carga ambas ejecuciones para compararlas.');
     return;
   }
   const active=$('comparison-filter').value;
-  const visible=changes.filter(x=>active==='all'||x.kind===active);
+  const visible=selectComparison(changes,active);
+  $('comparison-download').disabled=!visible.length;
   const counts=Object.fromEntries(Object.keys(changeLabels).map(key=>[key,0]));
   for(const item of changes)counts[item.kind]++;
   $('comparison-summary').replaceChildren(...Object.entries(changeLabels).map(([key,label])=>{
@@ -102,3 +106,13 @@ $('compare-demo').addEventListener('click',()=>{
 $('comparison-filter').addEventListener('change',()=>{comparisonPage=0;renderComparison();});
 $('comparison-prev').addEventListener('click',()=>{comparisonPage--;renderComparison();});
 $('comparison-next').addEventListener('click',()=>{comparisonPage++;renderComparison();});
+
+$('comparison-download').addEventListener('click',()=>{
+  if(!data||!baseline)return;
+  const rows=selectComparison(changes,$('comparison-filter').value);
+  if(!rows.length)return;
+  const url=URL.createObjectURL(new Blob([comparisonCSV(rows)],{type:'text/csv;charset=utf-8'}));
+  const link=el('a','');link.href=url;link.download='pulso-qa-comparacion.csv';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  $('comparison-export-status').textContent=`Comparación preparada: ${rows.length} ${rows.length===1?'grupo':'grupos'}.`;
+});

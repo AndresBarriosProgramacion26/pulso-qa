@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+import csv
 import os
 from playwright.sync_api import sync_playwright
 
@@ -34,6 +35,8 @@ try:
         page.get_by_text("XML no es",exact=False).wait_for()
         put(b"<testsuite/>")
         page.get_by_text("no contiene casos",exact=False).wait_for()
+        export=page.get_by_role("button",name="Descargar comparación CSV")
+        assert not export.is_visible()
         page.locator("#compare-demo").press("Enter")
         assert page.locator("#items li").count()==5
         assert "6 de 6" in page.locator("#compare-status").inner_text()
@@ -51,6 +54,25 @@ try:
         set_xml("#file", b'<testsuite name="A"><testcase name="local"><failure/></testcase></testsuite>')
         page.locator("#comparison-filter").select_option("new")
         assert "local" in page.locator("#comparison-items").inner_text()
+        base=b'<testsuite name="Operaciones"><testcase name="Referencia"/></testsuite>'
+        testcase=''.join(f'<testcase classname="Módulo" name="Caso {i}"><error message="PRIVATE_TRACE">PRIVATE_STACK</error></testcase>' for i in range(46))
+        set_xml("#baseline-file",base)
+        page.get_by_text("Informe anterior: 1 casos",exact=False).wait_for()
+        set_xml("#file",('<testsuite name="Operaciones">'+testcase+'</testsuite>').encode())
+        page.get_by_text("46 de 47 grupos",exact=False).wait_for()
+        assert page.locator("#comparison-items li").count()<46
+        with page.expect_download() as event:
+            export.press("Enter")
+        dl=event.value
+        assert dl.suggested_filename=="pulso-qa-comparacion.csv"
+        with dl.path().open(encoding="utf-8-sig",newline="") as handle:
+            rows=list(csv.DictReader(handle))
+        assert len(rows)==46 and all(x["Cambio"]=="Nuevos fallos" and x["Clase"]=="Módulo" and x["Antes"]=="No figura" and x["Ahora"]=="Error" for x in rows)
+        assert "PRIVATE" not in dl.path().read_text()
+        page.locator("#comparison-filter").select_option("fixed")
+        assert export.is_disabled()
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        page.set_viewport_size({"width":1280,"height":900})
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         assert not errors, errors
         b.close()
