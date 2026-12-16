@@ -34,6 +34,24 @@ try:
         page.get_by_text("XML no es",exact=False).wait_for()
         put(b"<testsuite/>")
         page.get_by_text("no contiene casos",exact=False).wait_for()
+        page.locator("#compare-demo").press("Enter")
+        assert page.locator("#items li").count()==5
+        assert "6 de 6" in page.locator("#compare-status").inner_text()
+        for value, expected in [("new","Bloquear stock negativo"),("fixed","Agregar producto"),("persistent","Exportar reporte"),("missing","Caso retirado"),("ambiguous","Validar referencia")]:
+            page.locator("#comparison-filter").select_option(value)
+            assert page.locator("#comparison-items li").count()==1
+            assert expected in page.locator("#comparison-items li").inner_text()
+        def set_xml(selector, xml):
+            page.locator(selector).set_input_files({"name":"local.xml","mimeType":"application/xml","buffer":xml})
+        set_xml("#baseline-file", b"<!DOCTYPE testsuite><testsuite/>")
+        page.get_by_text("No se importó el informe anterior: No se permiten declaraciones DTD",exact=False).wait_for()
+        assert "Validar referencia" in page.locator("#comparison-items").inner_text()
+        set_xml("#baseline-file", b'<testsuite name="A"><testcase name="local"/></testsuite>')
+        page.get_by_text("Informe anterior: 1 casos",exact=False).wait_for()
+        set_xml("#file", b'<testsuite name="A"><testcase name="local"><failure/></testcase></testsuite>')
+        page.locator("#comparison-filter").select_option("new")
+        assert "local" in page.locator("#comparison-items").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         assert not errors, errors
         b.close()
 finally:
