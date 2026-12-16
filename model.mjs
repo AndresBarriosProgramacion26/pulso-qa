@@ -1,0 +1,25 @@
+export const LIMIT = 2_000_000;
+export const statuses = { passed:'Correcta', failed:'Fallida', error:'Error', skipped:'Omitida' };
+export function parseReport(xml, Parser = globalThis.DOMParser) {
+  if (new TextEncoder().encode(xml).length > LIMIT) throw Error('El informe supera 2 MB.');
+  if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw Error('No se permiten declaraciones DTD ni entidades.');
+  const doc = new Parser().parseFromString(xml, 'text/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw Error('El XML no es válido.');
+  const root = doc.documentElement;
+  if (!['testsuite','testsuites'].includes(root.localName)) throw Error('La raíz debe ser testsuite o testsuites.');
+  const cases = Array.from(root.getElementsByTagNameNS('*','testcase'));
+  if (cases.length > 5000) throw Error('El informe supera 5.000 casos.');
+  return cases.filter(node=>node.parentElement?.localName==='testsuite').map(node => {
+    const children = Array.from(node.children);
+    const detail = ['error','failure','skipped'].map(x=>children.find(el=>el.localName===x)).find(Boolean);
+    const status = detail?.localName === 'failure' ? 'failed' : detail?.localName ?? 'passed';
+    const duration = Number(node.getAttribute('time'));
+    return { name:node.getAttribute('name') || 'Sin nombre', suite:node.getAttribute('classname') || node.parentElement.getAttribute('name') || 'Sin grupo', status, seconds:Number.isFinite(duration)&&duration>=0?duration:0,
+      detail:detail ? [detail.getAttribute('message'), detail.textContent.trim()].filter(Boolean).join('\n').slice(0,12000) : '' };
+  });
+}
+export function summarize(cases) {
+  const totals = { passed:0, failed:0, error:0, skipped:0 };
+  for (const item of cases) totals[item.status]++;
+  return totals;
+}
