@@ -18,3 +18,5 @@ efímero y no se necesita una conexión para correr la prueba.
 
 ## Comparación
 Carga el informe actual arriba y el anterior en **Comparación de informes**, o usa **Comparar informes de ejemplo**. La identidad usa ruta de suites, clase y nombre exacto. Si faltó el nombre o la identidad se repite, no se adivina la pareja. Los estados «fallida» y «error» son fallos: uno previo se considera corregido solo al pasar; omitido no equivale a corregido. Un fallo de un caso que no figuraba antes aparece como nuevo. Los casos ausentes se muestran aparte, sin afirmar por qué faltan. No se transmiten archivos. Pruebas de comparación: `node --test tests/compare.test.mjs`.
+
+**Descargar comparación CSV:** exporta todas las páginas del tipo de cambio seleccionado. Incluye el nombre y grupo de las pruebas, estados y cantidades antes y después. Los casos ambiguos conservan el conteo por lado; no se emparejan. No incluye mensajes XML, trazas ni nombres de los archivos originales. Los nombres de pruebas sí se incluyen: revísalos antes de compartir el archivo.
