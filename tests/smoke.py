@@ -26,6 +26,32 @@ try:
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         def put(xml):
             page.locator("#file").set_input_files({"name":"demo.xml","mimeType":"application/xml","buffer":xml})
+        for width in (390,1280):
+            page.set_viewport_size({"width":width,"height":850})
+            captions=page.locator("#items li strong")
+            durations=page.locator("#items li small")
+            order=page.get_by_label("Orden",exact=True)
+            rows=''.join(f'<testcase name="medio {i}" time="1"/>' for i in range(41))
+            put(('<testsuite><testcase name="ausente"/><testcase name="cero" time="0"/>'+
+                 '<testcase name="inválido" time="no"/><testcase name="pequeño" time="0.0001"/>'+
+                 rows+'<testcase name="lento" time="9"><failure/></testcase></testsuite>').encode())
+            page.get_by_text("46 de 46 casos",exact=True).wait_for()
+            assert order.input_value()=="report" and captions.first.inner_text()=="ausente"
+            page.locator("#next").press("Enter")
+            assert page.locator("#page").inner_text()=="Página 2 de 2"
+            order.press("End")
+            assert order.input_value()=="duration"
+            assert order.evaluate("el=>el===document.activeElement")
+            assert page.locator("#page").inner_text()=="Página 1 de 2"
+            assert captions.all_text_contents()[:3]==["lento","medio 0","medio 1"]
+            page.locator("#next").press("Enter")
+            assert captions.all_text_contents()==["medio 39","medio 40","pequeño","cero","ausente","inválido"]
+            timestamps=durations.all_text_contents()
+            assert timestamps[2].startswith("< ") and timestamps[3:]==["0 s","Sin duración","Sin duración"]
+            page.locator("#filter").select_option("failed")
+            assert captions.all_text_contents()==["lento"] and order.input_value()=="duration"
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        page.set_viewport_size({"width":390,"height":850})
         put(b'<!DOCTYPE testsuite><testsuite/>')
         page.get_by_text("No se permiten declaraciones DTD",exact=False).wait_for()
         assert page.locator("#items li").count()==1
