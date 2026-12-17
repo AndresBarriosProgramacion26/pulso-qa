@@ -14,3 +14,8 @@
 #comparison-order-help{color:var(--muted);margin:.4rem 0;font-size:.94rem}
 
 .suite-control{min-width:0;max-width:100%}.suite-control select{width:min(20rem,100%)}
+
+.report-search-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin-top:.75rem}
+.report-search-tools input{min-width:0;width:min(100%,19rem);min-height:44px;padding:.45rem .65rem;background:#fff;border:1px solid var(--line);border-radius:.3rem;color:var(--ink)}
+#report-search-help{color:var(--muted);font-size:.94rem;margin:.35rem 0 .8rem}
+.report-search-tools input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}

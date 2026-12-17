@@ -30,3 +30,5 @@ Carga el informe actual arriba y el anterior en **Comparación de informes**, o 
 **Comparar duraciones:** para los casos emparejados y medidos en ambas ejecuciones, Pulso QA muestra el tiempo anterior, actual y su diferencia. **Mayor aumento de duración** ordena de mayor aumento a mayor reducción, con los casos sin comparación al final. Conserva el filtro y la búsqueda. Las duraciones son las registradas en el XML: un aumento no prueba por sí solo una regresión. Este orden no cambia los archivos exportados.
 
 **Filtrar por suite en el informe actual:** la lista permite elegir la ruta completa de una suite JUnit, incluso si otra tiene el mismo nombre dentro de una suite diferente. Se muestran primero las que tienen más fallos o errores. El filtro se combina con estado y orden sin alterar los totales, la comparación o sus descargas.
+
+**Buscar en el informe actual:** filtra por nombre, clase o ruta de suite, sin distinguir mayúsculas ni tildes. La búsqueda se combina con suite, estado y orden. No lee mensajes de fallo ni cambia los totales globales, la comparación o sus descargas.

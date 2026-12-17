@@ -21,12 +21,15 @@ function render() {
   $('summary').replaceChildren(); $('items').replaceChildren();
   $('report-order').disabled = !data?.length;
   if(!data) { $('pagination').hidden=true; return; }
-  const cases = selectCases(data, $('filter').value, $('report-order').value, $('report-suite').value);
+  const search=$('report-search').value;
+  $('report-search').disabled=!data.length;
+  $('report-clear').disabled=!search;
+  const cases = selectCases(data, $('filter').value, $('report-order').value, $('report-suite').value, search);
   for (const [key,value] of Object.entries(summarize(data))) {
     const box=el('div','','metric '+key); box.append(el('dt',labels[key]),el('dd',value)); $('summary').append(box);
   }
   $('empty').hidden=cases.length>0;
-  $('empty').textContent = data.length ? 'No hay casos con estos filtros. Cambia la suite o el estado para ver otros resultados.' : 'El informe no contiene casos de prueba.';
+  $('empty').textContent = data.length ? 'No hay casos con estos filtros. Cambia la búsqueda, la suite o el estado.' : 'El informe no contiene casos de prueba.';
   for (const c of cases.slice(page*pageSize, (page+1)*pageSize)) {
     const item=el('li','','case'), details=el('details',''), head=el('summary','');
     head.append(el('span',statuses[c.status],'badge '+c.status),el('strong',c.name),el('small',durationLabel(c.seconds)));
@@ -41,7 +44,7 @@ function render() {
 }
 function load(xml) {
   const parsed=parseReport(xml), suites=reportSuites(parsed);
-  data=parsed; page=0; $('filter').value='all'; $('report-order').value='report';
+  data=parsed; page=0; $('report-search').value=''; $('filter').value='all'; $('report-order').value='report';
   const picker=$('report-suite');
   picker.replaceChildren(new Option('Todas las suites',''));
   for (const {key,label,total,problems} of suites) {
@@ -63,6 +66,10 @@ $('file').addEventListener('change', async () => {
   } catch(e) { if(request===generation) $('error').textContent='No se importó el archivo: '+e.message; }
 });
 $('report-suite').addEventListener('change',()=>{page=0;render();});
+$('report-search').addEventListener('input',()=>{page=0;render();});
+$('report-clear').addEventListener('click',()=>{
+  $('report-search').value='';page=0;render();$('report-search').focus();
+});
 $('filter').addEventListener('change',()=>{page=0;render();});
 $('report-order').addEventListener('change',()=>{page=0;render();});
 $('previous').addEventListener('click',()=>{page--;render();});
