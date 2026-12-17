@@ -16,3 +16,7 @@ Hitos: 0.1 importa, resume, filtra e inspecciona; 0.2 añade búsqueda y agrupac
 ### Resumen global compartible
 
 El botón de resumen global descarga un JSON con conteos incluso cuando una búsqueda no muestra casos. Está deshabilitado hasta cargar los dos informes, no sustituye el CSV filtrado y anuncia el resultado en el estado de exportación. No se copia ni se comparte información automáticamente.
+
+### Orden de resultados
+
+Los controles de estado y orden se combinan antes de paginar y ambos vuelven a la primera página sin mover el foco. La clave de duración es numérica, conserva los empates en orden del informe y coloca al final los casos sin dato válido. Las métricas globales y la comparación no cambian.
