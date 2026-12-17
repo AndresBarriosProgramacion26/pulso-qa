@@ -8,8 +8,27 @@ export function parseDuration(value) {
   return Number.isFinite(seconds) ? seconds : null;
 }
 
-export function selectCases(cases, status, order) {
-  const visible = cases.filter(item => status === 'all' || item.status === status);
+function suiteKey(item) { return JSON.stringify(item.suitePath ?? []); }
+
+export function reportSuites(cases) {
+  const suites = new Map();
+  for (const item of cases) {
+    const key = suiteKey(item);
+    if (!suites.has(key)) {
+      const label = (item.suitePath ?? []).map(part => part || '(sin nombre)').join(' / ') || '(sin nombre)';
+      suites.set(key, {key, label, total:0, problems:0});
+    }
+    const suite = suites.get(key);
+    suite.total++;
+    suite.problems += Number(item.status === 'failed' || item.status === 'error');
+  }
+  // Keep the report order for suites with the same problem count.
+  return [...suites.values()].sort((a, b) => b.problems - a.problems);
+}
+
+export function selectCases(cases, status, order, suite = '') {
+  const visible = cases.filter(item => (status === 'all' || item.status === status) &&
+    (!suite || suiteKey(item) === suite));
   if (order === 'duration') {
     // Sort is stable: ties and unmeasured cases retain their order in the report.
     visible.sort((a, b) => (b.seconds ?? -1) - (a.seconds ?? -1));

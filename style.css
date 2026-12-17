@@ -12,3 +12,5 @@
 
 .comparison-tools select{max-width:100%}
 #comparison-order-help{color:var(--muted);margin:.4rem 0;font-size:.94rem}
+
+.suite-control{min-width:0;max-width:100%}.suite-control select{width:min(20rem,100%)}
