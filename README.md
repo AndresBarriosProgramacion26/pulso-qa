@@ -8,6 +8,8 @@ python -m http.server 8000
 
 Abre http://localhost:8000 y elige **Cargar informe de ejemplo** o un XML propio. El archivo no se envía ni se guarda; se procesa en el navegador. Tamaño máximo: 2 MB y 5.000 casos. Sin DTD, entidades propias ni recursos externos. Los casos se derivan de los nodos, no de los totales declarados. Si hay varios estados, error > fallo > omisión.
 
+**Encontrar pruebas lentas:** elige **Mayor duración** en el orden de Resultados. El estado seleccionado sigue activo. Las pruebas sin un tiempo válido quedan al final, separadas de las que informaron 0 s. Los empates siguen el orden del XML; al cargar un nuevo informe se recupera ese orden. Solo cambia la lista actual, no la comparación ni las descargas.
+
 [Mapa y guía de diseño](docs/DESIGN.md).
 
 ## Pruebas

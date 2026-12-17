@@ -4,3 +4,8 @@
 .comparison-tools label{min-width:0}
 .comparison-tools input{display:block;max-width:100%;min-height:44px;font:inherit;padding:.4rem .6rem}
 .comparison-tools input:focus-visible{outline-offset:2px}
+
+.result-tools{display:flex;flex-wrap:wrap;align-items:end;gap:.55rem}
+.result-tools select{max-width:100%}
+
+.order-control{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
