@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 import csv
+import json
 import os
 from playwright.sync_api import sync_playwright
 
@@ -36,7 +37,8 @@ try:
         put(b"<testsuite/>")
         page.get_by_text("no contiene casos",exact=False).wait_for()
         export=page.get_by_role("button",name="Descargar comparación CSV")
-        assert not export.is_visible()
+        aggregate=page.get_by_role("button",name="Descargar resumen global JSON")
+        assert not export.is_visible() and not aggregate.is_visible()
         page.locator("#compare-demo").press("Enter")
         assert page.locator("#items li").count()==5
         assert "6 de 6" in page.locator("#compare-status").inner_text()
@@ -77,7 +79,19 @@ try:
         assert len(rows)==46 and all(x["Cambio"]=="Nuevos fallos" and x["Clase"]=="Módulo" and x["Prueba"].startswith("Café ") and x["Antes"]=="No figura" and x["Ahora"]=="Error" for x in rows)
         assert "PRIVATE" not in dl.path().read_text()
         search.fill("PRIVATE_TRACE")
-        assert export.is_disabled()
+        assert export.is_disabled() and aggregate.is_enabled()
+        assert page.locator("#comparison-items li").count()==0
+        with page.expect_download() as event:
+            aggregate.press("Enter")
+        overview=event.value
+        assert overview.suggested_filename=="pulso-qa-resumen.json"
+        raw=overview.path().read_text(encoding="utf-8")
+        summary=json.loads(raw)
+        assert summary["schemaVersion"]==1
+        assert summary["reports"]["previous"]["total"]==1
+        assert summary["reports"]["current"]["total"]==47
+        assert summary["groups"]["total"]==48 and summary["groups"]["new"]==47
+        assert not any(value in raw for value in ("PRIVATE","Módulo","Café","Referencia","local.xml"))
         page.get_by_role("button",name="Limpiar búsqueda").press("Enter")
         assert search.evaluate("el=>el===document.activeElement")
         assert export.is_enabled()
