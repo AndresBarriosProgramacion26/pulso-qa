@@ -20,3 +20,7 @@ El botón de resumen global descarga un JSON con conteos incluso cuando una bús
 ### Orden de resultados
 
 Los controles de estado y orden se combinan antes de paginar y ambos vuelven a la primera página sin mover el foco. La clave de duración es numérica, conserva los empates en orden del informe y coloca al final los casos sin dato válido. Las métricas globales y la comparación no cambian.
+
+### Duración entre ejecuciones
+
+Comparación → filtro y búsqueda → orden opcional por diferencia → 40 grupos por página. Sin parejas duplicadas, sin imputar tiempos inválidos o de omisiones. Duración anterior, actual y sentido del cambio se muestran en texto, no solo mediante color. Empates conservan el orden por categoría; grupos sin medición comparable al final. El selector nativo conserva el foco y vuelve a página 1 al cambiar. CSV y resumen global mantienen su formato, contenido y orden.
