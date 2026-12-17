@@ -1,5 +1,5 @@
 import {selectComparison,comparisonCSV} from './comparison-csv.mjs';
-import {LIMIT, parseReport, statuses, summarize, compareReports, changeLabels} from './model.mjs';
+import {LIMIT, parseReport, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary} from './model.mjs';
 const $ = id => document.getElementById(id);
 const demo = `<testsuites><testsuite name="Operaciones de inventario">
 <testcase name="Agregar producto" time="0.02"/><testcase name="Bloquear stock negativo" time="0.04"><failure message="El saldo no coincide">Esperado: 0\nRecibido: -1</failure></testcase>
@@ -56,6 +56,7 @@ function resetComparison(){
 function renderComparison(){
   $('comparison').hidden=!data||!baseline;
   $('comparison-download').disabled=true;
+  $('comparison-summary-download').disabled=!data||!baseline;
   $('comparison-export-status').textContent='';
   if(!data||!baseline){
     $('compare-status').textContent=(data?'Falta el informe anterior.':baseline?'Falta el informe actual.':'Carga ambas ejecuciones para compararlas.');
@@ -65,8 +66,7 @@ function renderComparison(){
   const visible=selectComparison(changes,picked,search);
   $('comparison-clear').disabled=!search;
   $('comparison-download').disabled=!visible.length;
-  const counts=Object.fromEntries(Object.keys(changeLabels).map(key=>[key,0]));
-  for(const item of changes)counts[item.kind]++;
+  const counts=countChanges(changes);
   $('comparison-summary').replaceChildren(...Object.entries(changeLabels).map(([key,label])=>{
     const box=el('div','','metric');box.append(el('dt',label),el('dd',counts[key]));return box;
   }));
@@ -118,8 +118,18 @@ $('comparison-download').addEventListener('click',()=>{
   if(!data||!baseline)return;
   const rows=selectComparison(changes,$('comparison-filter').value,$('comparison-search').value);
   if(!rows.length)return;
-  const url=URL.createObjectURL(new Blob([comparisonCSV(rows)],{type:'text/csv;charset=utf-8'}));
-  const link=el('a','');link.href=url;link.download='pulso-qa-comparacion.csv';
-  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  downloadFile(comparisonCSV(rows),'text/csv;charset=utf-8','pulso-qa-comparacion.csv');
   $('comparison-export-status').textContent=`Comparación preparada: ${rows.length} ${rows.length===1?'grupo':'grupos'}.`;
+});
+
+function downloadFile(content, type, filename) {
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const link=el('a','');link.href=url;link.download=filename;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('comparison-summary-download').addEventListener('click',()=>{
+  if(!data||!baseline)return;
+  const content=JSON.stringify(comparisonSummary(baseline,data,changes),null,2)+'\n';
+  downloadFile(content,'application/json','pulso-qa-resumen.json');
+  $('comparison-export-status').textContent='Resumen global preparado: solo conteos.';
 });
