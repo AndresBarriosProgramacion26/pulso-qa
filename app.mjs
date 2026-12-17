@@ -1,5 +1,5 @@
 import {selectComparison,comparisonCSV} from './comparison-csv.mjs';
-import {LIMIT, parseReport, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary} from './model.mjs';
+import {LIMIT, parseReport, selectCases, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary} from './model.mjs';
 const $ = id => document.getElementById(id);
 const demo = `<testsuites><testsuite name="Operaciones de inventario">
 <testcase name="Agregar producto" time="0.02"/><testcase name="Bloquear stock negativo" time="0.04"><failure message="El saldo no coincide">Esperado: 0\nRecibido: -1</failure></testcase>
@@ -8,15 +8,20 @@ const demo = `<testsuites><testsuite name="Operaciones de inventario">
 <testcase name="Validar referencia" time="0.03"/></testsuite></testsuites>`;
 const labels = {passed:'Correctas',failed:'Fallidas',error:'Errores',skipped:'Omitidas'};
 const formatter = new Intl.NumberFormat('es-CO', {maximumFractionDigits:3});
+function durationLabel(seconds) {
+  if (seconds === null) return 'Sin duración';
+  if (seconds > 0 && seconds < 0.001) return '< '+formatter.format(0.001)+' s';
+  return formatter.format(seconds)+' s';
+}
 let data = null, generation = 0, page = 0;
 let baseline = null, baselineGeneration = 0, comparisonPage = 0, changes = [];
 const pageSize = 40;
 function el(tag, text, clazz) { const n=document.createElement(tag); n.textContent=text; if(clazz)n.className=clazz; return n; }
 function render() {
   $('summary').replaceChildren(); $('items').replaceChildren();
+  $('report-order').disabled = !data?.length;
   if(!data) { $('pagination').hidden=true; return; }
-  const selected = $('filter').value;
-  const cases= data.filter(c=> selected==='all'||c.status===selected);
+  const cases = selectCases(data, $('filter').value, $('report-order').value);
   for (const [key,value] of Object.entries(summarize(data))) {
     const box=el('div','','metric '+key); box.append(el('dt',labels[key]),el('dd',value)); $('summary').append(box);
   }
@@ -24,7 +29,7 @@ function render() {
   $('empty').textContent = data.length ? 'No hay casos en este estado. Cambia el filtro para ver otros resultados.' : 'El informe no contiene casos de prueba.';
   for (const c of cases.slice(page*pageSize, (page+1)*pageSize)) {
     const item=el('li','','case'), details=el('details',''), head=el('summary','');
-    head.append(el('span',statuses[c.status],'badge '+c.status),el('strong',c.name),el('small',formatter.format(c.seconds)+' s'));
+    head.append(el('span',statuses[c.status],'badge '+c.status),el('strong',c.name),el('small',durationLabel(c.seconds)));
     details.append(head,el('p',c.suite,'suite'));
     if(c.detail) details.append(el('pre',c.detail));
     item.append(details); $('items').append(item);
@@ -34,7 +39,7 @@ function render() {
   $('page').textContent='Página '+(page+1)+' de '+pages;
   $('notice').textContent=cases.length+' de '+data.length+' casos';
 }
-function load(xml) { const parsed=parseReport(xml); data=parsed; page=0; $('filter').value='all'; $('error').textContent=''; render(); resetComparison(); }
+function load(xml) { const parsed=parseReport(xml); data=parsed; page=0; $('filter').value='all'; $('report-order').value='report'; $('error').textContent=''; render(); resetComparison(); }
 $('demo').addEventListener('click',()=>{ generation++; $('file').value=''; load(demo); });
 $('file').addEventListener('change', async () => {
   const request=++generation, f=$('file').files[0]; if(!f)return;
@@ -45,6 +50,7 @@ $('file').addEventListener('change', async () => {
   } catch(e) { if(request===generation) $('error').textContent='No se importó el archivo: '+e.message; }
 });
 $('filter').addEventListener('change',()=>{page=0;render();});
+$('report-order').addEventListener('change',()=>{page=0;render();});
 $('previous').addEventListener('click',()=>{page--;render();});
 $('next').addEventListener('click',()=>{page++;render();});
 

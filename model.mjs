@@ -1,5 +1,22 @@
 export const LIMIT = 2_000_000;
 export const statuses = { passed:'Correcta', failed:'Fallida', error:'Error', skipped:'Omitida' };
+// JUnit records test duration in seconds. Missing or malformed values are not zero.
+export function parseDuration(value) {
+  const token = value?.trim() ?? '';
+  if (!/^[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token)) return null;
+  const seconds = Number(token);
+  return Number.isFinite(seconds) ? seconds : null;
+}
+
+export function selectCases(cases, status, order) {
+  const visible = cases.filter(item => status === 'all' || item.status === status);
+  if (order === 'duration') {
+    // Sort is stable: ties and unmeasured cases retain their order in the report.
+    visible.sort((a, b) => (b.seconds ?? -1) - (a.seconds ?? -1));
+  }
+  return visible;
+}
+
 export function parseReport(xml, Parser = globalThis.DOMParser) {
   if (new TextEncoder().encode(xml).length > LIMIT) throw Error('El informe supera 2 MB.');
   if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw Error('No se permiten declaraciones DTD ni entidades.');
@@ -13,7 +30,7 @@ export function parseReport(xml, Parser = globalThis.DOMParser) {
     const children = Array.from(node.children);
     const detail = ['error','failure','skipped'].map(x=>children.find(el=>el.localName===x)).find(Boolean);
     const status = detail?.localName === 'failure' ? 'failed' : detail?.localName ?? 'passed';
-    const duration = Number(node.getAttribute('time'));
+    const duration = parseDuration(node.getAttribute('time'));
     const name=node.getAttribute('name') || '';
     const classname=node.getAttribute('classname') || '';
     const suitePath=[];
@@ -22,7 +39,7 @@ export function parseReport(xml, Parser = globalThis.DOMParser) {
     }
     suitePath.reverse();
     const identity=name.trim() ? JSON.stringify([suitePath,classname,name]) : null;
-    return { name:name || 'Sin nombre', identity, suitePath, classname, suite:classname || node.parentElement.getAttribute('name') || 'Sin grupo', status, seconds:Number.isFinite(duration)&&duration>=0?duration:0,
+    return { name:name || 'Sin nombre', identity, suitePath, classname, suite:classname || node.parentElement.getAttribute('name') || 'Sin grupo', status, seconds:duration,
       detail:detail ? [detail.getAttribute('message'), detail.textContent.trim()].filter(Boolean).join('\n').slice(0,12000) : '' };
   });
 }
