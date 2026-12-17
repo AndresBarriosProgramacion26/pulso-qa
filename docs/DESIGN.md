@@ -12,3 +12,7 @@ Hitos: 0.1 importa, resume, filtra e inspecciona; 0.2 añade búsqueda y agrupac
 **Reporte CSV de comparación:** filtro → resumen de grupos → descarga local de todo el filtro, sin aplicar la paginación. Sin coincidencias se deshabilita el botón. Los nombres de prueba, suite y clase permiten localizar el grupo; no se copian diagnósticos ni nombres de archivos. Las identidades ambiguas muestran conteos por lado sin inferir parejas. Escapa comillas y trata prefijos de fórmulas como texto.
 
 **Búsqueda en comparación:** campo al lado del filtro de tipo, con botón para limpiar y devolución de foco. Una búsqueda o cambio de tipo vuelve a la primera página; el contador y la descarga usan exactamente los mismos grupos. Se consulta el nombre/suite/clase anterior o actual, nunca los mensajes. La normalización solo afecta la búsqueda, no el identificador de comparación.
+
+### Resumen global compartible
+
+El botón de resumen global descarga un JSON con conteos incluso cuando una búsqueda no muestra casos. Está deshabilitado hasta cargar los dos informes, no sustituye el CSV filtrado y anuncia el resultado en el estado de exportación. No se copia ni se comparte información automáticamente.

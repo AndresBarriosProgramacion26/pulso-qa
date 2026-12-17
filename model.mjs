@@ -61,3 +61,21 @@ export function compareReports(before,after){
   const rank=Object.keys(changeLabels);
   return changes.sort((a,b)=>rank.indexOf(a.kind)-rank.indexOf(b.kind));
 }
+
+export function countChanges(changes) {
+  const counts = Object.fromEntries(Object.keys(changeLabels).map(key => [key, 0]));
+  for (const {kind} of changes) counts[kind]++;
+  return counts;
+}
+
+// Export aggregate counts only, leaving out case names and diagnostic text.
+export function comparisonSummary(before, after, changes) {
+  return {
+    schemaVersion: 1,
+    reports: {
+      previous: {total: before.length, ...summarize(before)},
+      current: {total: after.length, ...summarize(after)}
+    },
+    groups: {total: changes.length, ...countChanges(changes)}
+  };
+}
