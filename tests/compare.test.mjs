@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compareReports} from '../model.mjs';
+import {compareReports, comparisonTiming, orderComparison} from '../model.mjs';
 const item=(identity,status)=>({identity,name:identity??'Sin nombre',status});
 test('clasifica fallo nuevo, persistente, corregido, ausente y omitido',()=>{
  const before=[item('A','passed'),item('B','failed'),item('C','error'),item('D','passed'),item('E','error')];
@@ -17,4 +17,21 @@ test('nunca empareja arbitrariamente duplicados ni casos sin nombre',()=>{
  assert(out.every(x=>x.kind==='ambiguous'));
  assert(out.some(x=>x.before.length===2&&x.after.length===1));
  assert.deepEqual(compareReports([],[]),[]);
+});
+
+const timed = (id, seconds, status='passed') => ({...item(id,status),seconds});
+test('only compares measured, unambiguous and non-skipped pairs', () => {
+  const prev = [timed('zero',0),timed('invalid',null),timed('omitted',5,'skipped'),timed('repeat',1),timed('repeat',2),timed('missing',1)];
+  const next = [timed('zero',0),timed('invalid',2),timed('omitted',0),timed('repeat',3),timed('new',4)];
+  const pairs = compareReports(prev,next);
+  assert.deepEqual(comparisonTiming(pairs.find(pair=>pair.before[0]?.name==='zero')), {before:0,after:0,delta:0});
+  assert(pairs.filter(pair=>pair.before[0]?.name!=='zero').every(pair=>comparisonTiming(pair)===null));
+});
+test('orders changes by signed delta, preserves ties and the input', () => {
+  const prev = [timed('missing time',null),timed('reduction',4),timed('first tie',0),timed('second tie',2),timed('zero',0),timed('small',0)];
+  const next = [timed('missing time',5),timed('reduction',1),timed('first tie',1),timed('second tie',3),timed('zero',0),timed('small',0.0004)];
+  const changes = compareReports(prev,next);
+  const names = value => value.map(pair=>pair.after[0].name);
+  assert.deepEqual(names(orderComparison(changes,'delta')), ['first tie','second tie','small','zero','reduction','missing time']);
+  assert.deepEqual(names(orderComparison(changes,'category')),prev.map(row=>row.name));
 });

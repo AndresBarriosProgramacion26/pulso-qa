@@ -126,6 +126,36 @@ try:
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         page.set_viewport_size({"width":1280,"height":900})
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        for width in (390,1280):
+            page.set_viewport_size({"width":width,"height":850})
+            page.locator("#compare-demo").press("Enter")
+            assert "Aumentó" in page.locator("#comparison-items li").first.inner_text()
+            repeated = ''.join(f'<testcase name="Caso {i}" time="1"/>' for i in range(41))
+            previous = (f'<testsuite>{repeated}<testcase name="Caso z" time="0"/><testcase name="Sin dato"/></testsuite>').encode()
+            current = (f'<testsuite>{repeated}<testcase name="Caso z" time="5"/><testcase name="Sin dato" time="8"/></testsuite>').encode()
+            set_xml("#baseline-file",previous)
+            page.get_by_text("Informe anterior: 43 casos",exact=False).wait_for()
+            set_xml("#file",current)
+            page.get_by_text("43 de 43 grupos",exact=False).wait_for()
+            reset = page.get_by_label("Orden de comparación",exact=True)
+            assert reset.input_value()=="category"
+            titles = page.locator("#comparison-items li strong")
+            assert titles.first.inner_text()=="Caso 0"
+            search.fill("CASO")
+            page.locator("#comparison-filter").select_option("other")
+            page.locator("#comparison-next").press("Enter")
+            assert titles.all_text_contents()==["Caso 40","Caso z"]
+            reset.press("End")
+            assert reset.input_value()=="delta" and reset.evaluate("el=>el===document.activeElement")
+            assert titles.first.inner_text()=="Caso z"
+            assert "antes 0 s · ahora 5 s · Aumentó 5 s" in page.locator("#comparison-items li").first.inner_text()
+            assert search.input_value()=="CASO" and page.locator("#comparison-filter").input_value()=="other"
+            with page.expect_download() as event:
+                export.press("Enter")
+            with event.value.path().open(encoding="utf-8-sig",newline="") as handle:
+                rows=list(csv.DictReader(handle))
+            assert len(rows)==42 and rows[0]["Prueba"]=="Caso 0" and rows[-1]["Prueba"]=="Caso z"
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         assert not errors, errors
         b.close()
 finally:

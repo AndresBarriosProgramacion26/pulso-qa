@@ -1,5 +1,5 @@
 import {selectComparison,comparisonCSV} from './comparison-csv.mjs';
-import {LIMIT, parseReport, selectCases, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary} from './model.mjs';
+import {LIMIT, parseReport, selectCases, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary, comparisonTiming, orderComparison} from './model.mjs';
 const $ = id => document.getElementById(id);
 const demo = `<testsuites><testsuite name="Operaciones de inventario">
 <testcase name="Agregar producto" time="0.02"/><testcase name="Bloquear stock negativo" time="0.04"><failure message="El saldo no coincide">Esperado: 0\nRecibido: -1</failure></testcase>
@@ -69,7 +69,7 @@ function renderComparison(){
     return;
   }
   const picked=$('comparison-filter').value,search=$('comparison-search').value;
-  const visible=selectComparison(changes,picked,search);
+  const visible=orderComparison(selectComparison(changes,picked,search),$('comparison-order').value);
   $('comparison-clear').disabled=!search;
   $('comparison-download').disabled=!visible.length;
   const counts=countChanges(changes);
@@ -84,6 +84,12 @@ function renderComparison(){
     const side=cases=>cases.length===1?statuses[cases[0].status]:cases.length?`${cases.length} casos`:'No figura';
     li.append(el('strong',item.name),el('p',item.suite,'suite'),
       el('p',`${changeLabels[change.kind]} · Antes: ${side(change.before)} · Ahora: ${side(change.after)}`,'comparison-detail'));
+    const timing=comparisonTiming(change);
+    if(timing){
+      const {before,after,delta}=timing;
+      const difference=delta===0?'Sin diferencia':`${delta>0?'Aumentó':'Disminuyó'} ${durationLabel(Math.abs(delta))}`;
+      li.append(el('p',`Duración: antes ${durationLabel(before)} · ahora ${durationLabel(after)} · ${difference}`,'comparison-detail'));
+    }
     if(change.reason)li.append(el('p',change.reason,'suite'));
     return li;
   }));
@@ -103,16 +109,17 @@ $('baseline-file').addEventListener('change',async()=>{
 $('compare-demo').addEventListener('click',()=>{
   generation++;baselineGeneration++;$('file').value='';$('baseline-file').value='';$('baseline-error').textContent='';
   baseline=parseReport(`<testsuite name="Operaciones de inventario">
-    <testcase name="Agregar producto"><failure message="Datos incompletos"/></testcase>
-    <testcase name="Bloquear stock negativo"/>
-    <testcase name="Exportar reporte"><error message="No disponible"/></testcase>
+    <testcase name="Agregar producto" time="0.03"><failure message="Datos incompletos"/></testcase>
+    <testcase name="Bloquear stock negativo" time="0.01"/>
+    <testcase name="Exportar reporte" time="0.01"><error message="No disponible"/></testcase>
     <testcase name="Caso retirado"/>
     <testcase name="Validar referencia"/><testcase name="Validar referencia"/>
   </testsuite>`);
-  $('comparison-filter').value='all';$('comparison-search').value='';load(demo);
+  $('comparison-filter').value='all';$('comparison-search').value='';$('comparison-order').value='category';load(demo);
 });
 function filterComparison(){comparisonPage=0;renderComparison();}
 $('comparison-filter').addEventListener('change',filterComparison);
+$('comparison-order').addEventListener('change',filterComparison);
 $('comparison-search').addEventListener('input',filterComparison);
 $('comparison-clear').addEventListener('click',()=>{
  $('comparison-search').value='';$('comparison-search').focus();filterComparison();

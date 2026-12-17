@@ -9,3 +9,6 @@
 .result-tools select{max-width:100%}
 
 .order-control{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+
+.comparison-tools select{max-width:100%}
+#comparison-order-help{color:var(--muted);margin:.4rem 0;font-size:.94rem}
