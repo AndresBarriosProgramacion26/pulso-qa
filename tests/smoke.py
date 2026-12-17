@@ -156,6 +156,37 @@ try:
                 rows=list(csv.DictReader(handle))
             assert len(rows)==42 and rows[0]["Prueba"]=="Caso 0" and rows[-1]["Prueba"]=="Caso z"
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        for width in (390,1280):
+            page.set_viewport_size({"width":width,"height":850})
+            blank = '<testcase name="Neutral"/>'
+            a_cases = ''.join(f'<testcase name="A {i}" time="1"/>' for i in range(41)) + '<testcase name="A error"><failure/></testcase>'
+            b_cases = '<testcase name="B error"><error/></testcase>' + blank
+            xml = ('<testsuites><testsuite name="Sistema"><testsuite name="Auth">'+a_cases+
+                   '</testsuite></testsuite><testsuite name="Admin"><testsuite name="Auth">'+b_cases+
+                   '</testsuite></testsuite></testsuites>').encode()
+            set_xml("#file",xml)
+            page.get_by_text("44 de 44 casos",exact=True).wait_for()
+            suite = page.get_by_label("Suite",exact=True)
+            assert suite.locator("option").all_text_contents() == [
+                "Todas las suites","Sistema / Auth · 42 casos, 1 con problemas","Admin / Auth · 2 casos, 1 con problemas"
+            ]
+            before = page.locator("#comparison-summary").inner_text()
+            page.locator("#next").press("Enter")
+            suite.focus()
+            suite.press("End")
+            assert suite.evaluate("el=>el===document.activeElement")
+            assert page.locator("#items li strong").all_text_contents() == ["B error","Neutral"]
+            assert page.locator("#page").inner_text() == "Página 1 de 1"
+            page.locator("#filter").select_option("error")
+            assert page.locator("#items li strong").all_text_contents() == ["B error"]
+            page.locator("#filter").select_option("failed")
+            assert "No hay casos con estos filtros" in page.locator("#empty").inner_text()
+            assert page.locator("#comparison-summary").inner_text() == before
+            set_xml("#file",b'<testsuite name="Nuevo"><testcase name="Uno"/></testsuite>')
+            page.get_by_text("1 de 1 casos",exact=True).wait_for()
+            assert suite.input_value() == ""
+            assert suite.locator("option").count() == 2
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         assert not errors, errors
         b.close()
 finally:
