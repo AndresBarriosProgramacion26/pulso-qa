@@ -1,16 +1,8 @@
-import {changeLabels,statuses} from './model.mjs';
+import {changeLabels,statuses,normalizeSearch,matchesCaseSearch} from './model.mjs';
 
-const normalize=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
-const index=new WeakMap();
-function matches(item,query){
- if(!index.has(item)){
-  index.set(item,[item.name,item.suite,item.classname,(item.suitePath??[]).join(' / ')].map(normalize));
- }
- return index.get(item).some(value=>value.includes(query));
-}
 export function selectComparison(changes,kind='all',search=''){
- const query=normalize(search);
- return changes.filter(change=>(kind==='all'||change.kind===kind)&&(!query||change.before.some(item=>matches(item,query))||change.after.some(item=>matches(item,query))));
+ const query=normalizeSearch(search);
+ return changes.filter(change=>(kind==='all'||change.kind===kind)&&(!query||change.before.some(item=>matchesCaseSearch(item,query))||change.after.some(item=>matchesCaseSearch(item,query))));
 }
 function excelText(value){
  let s=String(value??'');

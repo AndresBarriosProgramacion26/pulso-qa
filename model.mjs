@@ -26,9 +26,18 @@ export function reportSuites(cases) {
   return [...suites.values()].sort((a, b) => b.problems - a.problems);
 }
 
-export function selectCases(cases, status, order, suite = '') {
+export const normalizeSearch=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+const searchIndex=new WeakMap();
+export function matchesCaseSearch(item,query){
+ if(!searchIndex.has(item)){
+  searchIndex.set(item,[item.name,item.suite,item.classname,(item.suitePath??[]).join(' / ')].map(normalizeSearch));
+ }
+ return searchIndex.get(item).some(value=>value.includes(query));
+}
+export function selectCases(cases, status, order, suite = '', search = '') {
+  const query = normalizeSearch(search);
   const visible = cases.filter(item => (status === 'all' || item.status === status) &&
-    (!suite || suiteKey(item) === suite));
+    (!suite || suiteKey(item) === suite) && (!query || matchesCaseSearch(item, query)));
   if (order === 'duration') {
     // Sort is stable: ties and unmeasured cases retain their order in the report.
     visible.sort((a, b) => (b.seconds ?? -1) - (a.seconds ?? -1));
