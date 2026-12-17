@@ -24,3 +24,5 @@ Los controles de estado y orden se combinan antes de paginar y ambos vuelven a l
 ### Duración entre ejecuciones
 
 Comparación → filtro y búsqueda → orden opcional por diferencia → 40 grupos por página. Sin parejas duplicadas, sin imputar tiempos inválidos o de omisiones. Duración anterior, actual y sentido del cambio se muestran en texto, no solo mediante color. Empates conservan el orden por categoría; grupos sin medición comparable al final. El selector nativo conserva el foco y vuelve a página 1 al cambiar. CSV y resumen global mantienen su formato, contenido y orden.
+
+**Filtro por suite:** selector nativo junto a Estado. Las rutas XML exactas son la clave; las suites sin nombre tienen una etiqueta explícita. Se indica total y problemas, con empates en orden del informe. Cambiar el filtro vuelve a la página 1 sin mover el foco; al cargar otro informe se vuelve a Todas. No cambia datos globales ni exportaciones.
