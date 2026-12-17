@@ -79,6 +79,22 @@ export function compareReports(before,after){
   return changes.sort((a,b)=>rank.indexOf(a.kind)-rank.indexOf(b.kind));
 }
 
+// A time difference belongs to an unambiguously matched, measured execution on each side.
+export function comparisonTiming(change) {
+  if (change.kind === 'ambiguous' || change.before.length !== 1 || change.after.length !== 1) return null;
+  const before = change.before[0].seconds, after = change.after[0].seconds;
+  if (!Number.isFinite(before) || !Number.isFinite(after) || before < 0 || after < 0 ||
+      change.before[0].status === 'skipped' || change.after[0].status === 'skipped') return null;
+  return {before, after, delta: after - before};
+}
+
+export function orderComparison(changes, order) {
+  if (order !== 'delta') return changes;
+  return changes.map(change => ({change, delta: comparisonTiming(change)?.delta ?? -Infinity}))
+    .sort((a, b) => a.delta === b.delta ? 0 : b.delta - a.delta)
+    .map(({change}) => change);
+}
+
 export function countChanges(changes) {
   const counts = Object.fromEntries(Object.keys(changeLabels).map(key => [key, 0]));
   for (const {kind} of changes) counts[kind]++;
