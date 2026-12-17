@@ -187,6 +187,40 @@ try:
             assert suite.input_value() == ""
             assert suite.locator("option").count() == 2
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        for width in (390,1280):
+            page.set_viewport_size({"width":width,"height":850})
+            series=''.join(f'<testcase name="Genérico {i}"/>' for i in range(42))
+            xml=('<testsuites><testsuite name="Inventário">'+series+
+                 '<testcase name="Catálogo azul" classname="Bodega.Ágil" time="3"><failure message="Texto privado"/></testcase>'+
+                 '<testcase name="Catálogo verde" time="1"/></testsuite>'+
+                 '<testsuite name="Otra"><testcase name="Catálogo rojo"><error/></testcase></testsuite></testsuites>').encode()
+            set_xml("#file",xml)
+            page.get_by_text("45 de 45 casos",exact=True).wait_for()
+            page.locator("#next").press("Enter")
+            summary=page.locator("#summary").inner_text()
+            comparison=page.locator("#comparison-summary").inner_text()
+            search=page.get_by_role("searchbox",name="Buscar en el informe actual")
+            search.fill("CATALOGO")
+            page.get_by_text("3 de 45 casos",exact=True).wait_for()
+            assert page.locator("#page").inner_text()=="Página 1 de 1"
+            page.locator("#report-suite").select_option(label="Inventário · 44 casos, 1 con problemas")
+            page.locator("#filter").select_option("failed")
+            assert page.locator("#items li strong").all_text_contents()==["Catálogo azul"]
+            search.fill("bodega.agil")
+            assert page.locator("#items li strong").all_text_contents()==["Catálogo azul"]
+            search.fill("texto privado")
+            assert page.locator("#items li strong").count()==0
+            assert "No hay casos" in page.locator("#empty").inner_text()
+            assert page.locator("#summary").inner_text()==summary
+            assert page.locator("#comparison-summary").inner_text()==comparison
+            page.get_by_role("button",name="Restablecer búsqueda del informe").press("Enter")
+            assert search.input_value()=="" and search.evaluate("el=>el===document.activeElement")
+            assert page.locator("#items li strong").all_text_contents()==["Catálogo azul"]
+            search.fill("inventario")
+            set_xml("#file",b'<testsuite name="Nuevo"><testcase name="Uno"/></testsuite>')
+            page.get_by_text("1 de 1 casos",exact=True).wait_for()
+            assert search.input_value()==""
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         assert not errors, errors
         b.close()
 finally:
