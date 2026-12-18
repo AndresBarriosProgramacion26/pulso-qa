@@ -36,3 +36,5 @@ Carga el informe actual arriba y el anterior en **Comparación de informes**, o 
 **Ver solo aumentos de duración:** marca la casilla en Comparación para quedarte con parejas medidas cuyo tiempo actual supera al anterior. Se combina con la búsqueda y el tipo de cambio; el CSV incluye esas mismas coincidencias y el resumen global no cambia. No clasifica esos aumentos como regresiones por sí solos.
 
 Con la casilla activa, selecciona **Aumento mínimo** para incluir solo aumentos que alcancen ese límite, redondeados al milisegundo más cercano. El mismo mínimo se usa al descargar el CSV y no cambia el resumen global.
+
+**Descargar duraciones CSV:** guarda los tiempos anterior y actual, y su diferencia con signo en segundos. Usa los filtros y el orden de la lista, incluye todas las páginas y omite las parejas ambiguas, omitidas o sin tiempo válido. Incluye nombres de pruebas, clases y suites; no incluye archivos originales ni diagnósticos. El CSV de comparación y el resumen global no cambian.
