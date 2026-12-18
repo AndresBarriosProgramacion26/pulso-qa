@@ -1,5 +1,5 @@
 import {selectComparison,comparisonCSV,durationRows,durationCSV} from './comparison-csv.mjs';
-import {LIMIT, parseReport, selectCases, reportSuites, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary, comparisonTiming, orderComparison} from './model.mjs';
+import {LIMIT, parseReport, selectCases, reportSuites, reportSelectionSummary, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary, comparisonTiming, orderComparison} from './model.mjs';
 const $ = id => document.getElementById(id);
 const demo = `<testsuites><testsuite name="Operaciones de inventario">
 <testcase name="Agregar producto" time="0.02"/><testcase name="Bloquear stock negativo" time="0.04"><failure message="El saldo no coincide">Esperado: 0\nRecibido: -1</failure></testcase>
@@ -17,6 +17,9 @@ let data = null, generation = 0, page = 0;
 let baseline = null, baselineGeneration = 0, comparisonPage = 0, changes = [];
 const pageSize = 40;
 function el(tag, text, clazz) { const n=document.createElement(tag); n.textContent=text; if(clazz)n.className=clazz; return n; }
+function currentSelection() {
+  return selectCases(data, $('filter').value, $('report-order').value, $('report-suite').value, $('report-search').value);
+}
 function render() {
   $('summary').replaceChildren(); $('items').replaceChildren();
   $('report-order').disabled = !data?.length;
@@ -24,7 +27,9 @@ function render() {
   const search=$('report-search').value;
   $('report-search').disabled=!data.length;
   $('report-clear').disabled=!search;
-  const cases = selectCases(data, $('filter').value, $('report-order').value, $('report-suite').value, search);
+  const cases = currentSelection();
+  $('report-summary-download').disabled = !cases.length;
+  $('report-export-status').textContent = '';
   for (const [key,value] of Object.entries(summarize(data))) {
     const box=el('div','','metric '+key); box.append(el('dt',labels[key]),el('dd',value)); $('summary').append(box);
   }
@@ -178,6 +183,14 @@ function downloadFile(content, type, filename) {
   const link=el('a','');link.href=url;link.download=filename;
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+$('report-summary-download').addEventListener('click',()=>{
+  if(!data)return;
+  const cases=currentSelection();
+  if(!cases.length)return;
+  const content=JSON.stringify(reportSelectionSummary(cases),null,2)+'\n';
+  downloadFile(content,'application/json','pulso-qa-informe-filtrado.json');
+  $('report-export-status').textContent='Resumen preparado: '+cases.length+' casos, solo conteos.';
+});
 $('comparison-summary-download').addEventListener('click',()=>{
   if(!data||!baseline)return;
   const content=JSON.stringify(comparisonSummary(baseline,data,changes),null,2)+'\n';

@@ -51,6 +51,27 @@ try:
             page.locator("#filter").select_option("failed")
             assert captions.all_text_contents()==["lento"] and order.input_value()=="duration"
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+            filtered = page.locator("#report-summary-download")
+            assert filtered.is_enabled()
+            page.locator("#filter").select_option("passed")
+            page.locator("#report-search").fill("medio")
+            assert page.locator("#items li").count()==40
+            with page.expect_download() as event:
+                filtered.press("Enter")
+            dl=event.value
+            assert dl.suggested_filename=="pulso-qa-informe-filtrado.json"
+            raw=dl.path().read_text(encoding="utf-8")
+            assert "medio" not in raw and "demo.xml" not in raw
+            assert json.loads(raw)=={"version":1,"total":41,
+                "statuses":{"passed":41,"failed":0,"error":0,"skipped":0},
+                "times":{"measured":41,"notMeasured":0}}
+            assert filtered.evaluate("el=>el===document.activeElement")
+            assert "41 casos" in page.locator("#report-export-status").inner_text()
+            page.locator("#report-search").fill("NO-FIGURA")
+            assert filtered.is_disabled()
+            assert not page.locator("#report-export-status").inner_text()
+            page.locator("#report-clear").press("Enter")
+            page.locator("#filter").select_option("failed")
         page.set_viewport_size({"width":390,"height":850})
         put(b'<!DOCTYPE testsuite><testsuite/>')
         page.get_by_text("No se permiten declaraciones DTD",exact=False).wait_for()
