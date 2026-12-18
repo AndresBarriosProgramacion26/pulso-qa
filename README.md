@@ -27,7 +27,7 @@ Carga el informe actual arriba y el anterior en **Comparación de informes**, o 
 
 **Descargar resumen global JSON:** incluye versión del formato, totales por estado de ambos informes y conteos de grupos por tipo de cambio. Las pruebas y los grupos son unidades distintas: los duplicados cuentan como pruebas en cada lado y como un grupo en la comparación. No depende del filtro ni de la búsqueda y no incluye contenido ni nombre de los archivos, nombres de pruebas o diagnósticos.
 
-**Comparar duraciones:** para los casos emparejados y medidos en ambas ejecuciones, Pulso QA muestra el tiempo anterior, actual y su diferencia. **Mayor aumento de duración** ordena de mayor aumento a mayor reducción, con los casos sin comparación al final. Conserva el filtro y la búsqueda. Las duraciones son las registradas en el XML: un aumento no prueba por sí solo una regresión. Este orden no cambia los archivos exportados.
+**Comparar duraciones:** para los casos emparejados y medidos en ambas ejecuciones, Pulso QA muestra el tiempo anterior, actual y su diferencia. **Mayor aumento de duración** ordena de mayor aumento a mayor reducción, con los casos sin comparación al final. Conserva el filtro y la búsqueda. Las duraciones son las registradas en el XML: un aumento no prueba por sí solo una regresión. Este orden no cambia el CSV de estados ni el resumen global JSON.
 
 **Filtrar por suite en el informe actual:** la lista permite elegir la ruta completa de una suite JUnit, incluso si otra tiene el mismo nombre dentro de una suite diferente. Se muestran primero las que tienen más fallos o errores. El filtro se combina con estado y orden sin alterar los totales, la comparación o sus descargas.
 
@@ -36,3 +36,5 @@ Carga el informe actual arriba y el anterior en **Comparación de informes**, o 
 **Ver solo aumentos de duración:** marca la casilla en Comparación para quedarte con parejas medidas cuyo tiempo actual supera al anterior. Se combina con la búsqueda y el tipo de cambio; el CSV incluye esas mismas coincidencias y el resumen global no cambia. No clasifica esos aumentos como regresiones por sí solos.
 
 Con la casilla activa, selecciona **Aumento mínimo** para incluir solo aumentos que alcancen ese límite, redondeados al milisegundo más cercano. El mismo mínimo se usa al descargar el CSV y no cambia el resumen global.
+
+**Descargar duraciones CSV:** guarda los tiempos anterior y actual, y su diferencia con signo en segundos. Usa los filtros y el orden de la lista, incluye todas las páginas y omite las parejas ambiguas, omitidas o sin tiempo válido. Incluye nombres de pruebas, clases y suites; no incluye archivos originales ni diagnósticos. El CSV de comparación y el resumen global no cambian.

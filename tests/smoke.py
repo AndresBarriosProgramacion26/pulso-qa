@@ -253,6 +253,29 @@ try:
             page.get_by_text("1 de 1 casos",exact=True).wait_for()
             assert search.input_value()==""
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        for width in (390,1280):
+            page.set_viewport_size({"width":width,"height":850})
+            page.locator("#compare-demo").press("Enter")
+            def timed(before):
+                rows = ''.join(f'<testcase name="Caso {i}" time="{5 if before else i}"/>' for i in range(45))
+                rows += '<testcase name="Sin medida"/><testcase name="Omitido" time="2"><skipped/></testcase>'
+                return f'<testsuite name="=Demo">{rows}</testsuite>'.encode()
+            set_xml("#baseline-file",timed(True))
+            set_xml("#file",timed(False))
+            page.get_by_text("47 de 47 grupos de casos",exact=False).wait_for()
+            page.locator("#comparison-order").select_option("delta")
+            export=page.get_by_role("button",name="Descargar duraciones CSV")
+            with page.expect_download() as downloaded:
+                export.press("Enter")
+            with open(downloaded.value.path(),encoding="utf-8-sig",newline="") as handle:
+                rows=list(csv.reader(handle))
+            assert len(rows)==46 and rows[1]==["'=Demo","","Caso 44","5","44","39"]
+            assert rows[-1]==["'=Demo","","Caso 0","5","0","-5"]
+            assert export.evaluate("el=>el===document.activeElement")
+            page.locator("#comparison-search").fill("Sin medida")
+            assert export.is_disabled()
+            assert not page.locator("#comparison-download").is_disabled()
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         assert not errors, errors
         b.close()
 finally:

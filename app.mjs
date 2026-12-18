@@ -1,4 +1,4 @@
-import {selectComparison,comparisonCSV} from './comparison-csv.mjs';
+import {selectComparison,comparisonCSV,durationRows,durationCSV} from './comparison-csv.mjs';
 import {LIMIT, parseReport, selectCases, reportSuites, statuses, summarize, compareReports, changeLabels, countChanges, comparisonSummary, comparisonTiming, orderComparison} from './model.mjs';
 const $ = id => document.getElementById(id);
 const demo = `<testsuites><testsuite name="Operaciones de inventario">
@@ -87,6 +87,7 @@ function visibleComparison(){
 function renderComparison(){
   $('comparison').hidden=!data||!baseline;
   $('comparison-download').disabled=true;
+  $('comparison-duration-download').disabled=true;
   $('comparison-summary-download').disabled=!data||!baseline;
   $('comparison-export-status').textContent='';
   if(!data||!baseline){
@@ -98,6 +99,7 @@ function renderComparison(){
   const visible=orderComparison(visibleComparison(),$('comparison-order').value);
   $('comparison-clear').disabled=!search;
   $('comparison-download').disabled=!visible.length;
+  $('comparison-duration-download').disabled=!visible.some(change=>comparisonTiming(change));
   const counts=countChanges(changes);
   $('comparison-summary').replaceChildren(...Object.entries(changeLabels).map(([key,label])=>{
     const box=el('div','','metric');box.append(el('dt',label),el('dd',counts[key]));return box;
@@ -161,6 +163,14 @@ $('comparison-download').addEventListener('click',()=>{
   if(!rows.length)return;
   downloadFile(comparisonCSV(rows),'text/csv;charset=utf-8','pulso-qa-comparacion.csv');
   $('comparison-export-status').textContent=`Comparación preparada: ${rows.length} ${rows.length===1?'grupo':'grupos'}.`;
+});
+
+$('comparison-duration-download').addEventListener('click',()=>{
+  if(!data||!baseline)return;
+  const measurements=durationRows(orderComparison(visibleComparison(),$('comparison-order').value));
+  if(!measurements.length)return;
+  downloadFile(durationCSV(measurements),'text/csv;charset=utf-8','pulso-qa-duraciones.csv');
+  $('comparison-export-status').textContent=`Duraciones preparadas: ${measurements.length} ${measurements.length===1?'pareja':'parejas'}.`;
 });
 
 function downloadFile(content, type, filename) {
