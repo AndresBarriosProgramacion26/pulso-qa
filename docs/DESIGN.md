@@ -34,3 +34,5 @@ Comparación → filtro y búsqueda → orden opcional por diferencia → 40 gru
 **Aumento mínimo:** selector nativo junto a la casilla. Al desmarcarla se ignora el mínimo sin borrar la selección, y al cargar el ejemplo se restablece. Cambiar el mínimo conserva el foco, vuelve a la primera página y actualiza la lista y el CSV juntos. Se usa el aumento redondeado al milisegundo, sin alterar métricas ni datos originales.
 
 **CSV de duraciones:** acción independiente en Comparación, desactivada cuando los filtros no dejan parejas con tiempos comparables. Exporta en el orden visible antes de paginar. Mantiene el foco en el botón y anuncia la cantidad preparada. Usa segundos numéricos, protege las etiquetas de fórmulas y no incluye diagnósticos.
+
+**Resumen filtrado del informe actual:** acción secundaria en Resultados, desactivada sin coincidencias. Respeta estado, suite y búsqueda antes de paginar; cambiar el orden no altera los conteos. Conserva el foco en el botón y anuncia la descarga. El archivo contiene versión y conteos, nunca campos del XML ni texto de la búsqueda. No cambia el resumen global de comparación.
