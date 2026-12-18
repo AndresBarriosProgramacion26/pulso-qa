@@ -32,3 +32,5 @@ Carga el informe actual arriba y el anterior en **Comparación de informes**, o 
 **Filtrar por suite en el informe actual:** la lista permite elegir la ruta completa de una suite JUnit, incluso si otra tiene el mismo nombre dentro de una suite diferente. Se muestran primero las que tienen más fallos o errores. El filtro se combina con estado y orden sin alterar los totales, la comparación o sus descargas.
 
 **Buscar en el informe actual:** filtra por nombre, clase o ruta de suite, sin distinguir mayúsculas ni tildes. La búsqueda se combina con suite, estado y orden. No lee mensajes de fallo ni cambia los totales globales, la comparación o sus descargas.
+
+**Ver solo aumentos de duración:** marca la casilla en Comparación para quedarte con parejas medidas cuyo tiempo actual supera al anterior. Se combina con la búsqueda y el tipo de cambio; el CSV incluye esas mismas coincidencias y el resumen global no cambia. No clasifica esos aumentos como regresiones por sí solos.

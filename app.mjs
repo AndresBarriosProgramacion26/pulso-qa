@@ -80,6 +80,9 @@ function resetComparison(){
   comparisonPage=0;
   renderComparison();
 }
+function visibleComparison(){
+  return selectComparison(changes,$('comparison-filter').value,$('comparison-search').value,$('comparison-increases').checked);
+}
 function renderComparison(){
   $('comparison').hidden=!data||!baseline;
   $('comparison-download').disabled=true;
@@ -89,8 +92,8 @@ function renderComparison(){
     $('compare-status').textContent=(data?'Falta el informe anterior.':baseline?'Falta el informe actual.':'Carga ambas ejecuciones para compararlas.');
     return;
   }
-  const picked=$('comparison-filter').value,search=$('comparison-search').value;
-  const visible=orderComparison(selectComparison(changes,picked,search),$('comparison-order').value);
+  const search=$('comparison-search').value;
+  const visible=orderComparison(visibleComparison(),$('comparison-order').value);
   $('comparison-clear').disabled=!search;
   $('comparison-download').disabled=!visible.length;
   const counts=countChanges(changes);
@@ -99,7 +102,7 @@ function renderComparison(){
   }));
   $('compare-status').textContent=`${visible.length} de ${changes.length} grupos de casos. Informe anterior: ${baseline.length} casos; actual: ${data.length}.`;
   $('comparison-empty').hidden=!!visible.length;
-  $('comparison-empty').textContent=search.trim()?'No hay casos que coincidan con la búsqueda y el tipo.':'No hay casos en esta categoría.';
+  $('comparison-empty').textContent=$('comparison-increases').checked?'Ningún aumento de duración coincide con estos filtros.':search.trim()?'No hay casos que coincidan con la búsqueda y el tipo.':'No hay casos en esta categoría.';
   $('comparison-items').replaceChildren(...visible.slice(comparisonPage*pageSize,(comparisonPage+1)*pageSize).map(change=>{
     const item=change.after[0]??change.before[0],li=el('li','','case');
     const side=cases=>cases.length===1?statuses[cases[0].status]:cases.length?`${cases.length} casos`:'No figura';
@@ -136,11 +139,12 @@ $('compare-demo').addEventListener('click',()=>{
     <testcase name="Caso retirado"/>
     <testcase name="Validar referencia"/><testcase name="Validar referencia"/>
   </testsuite>`);
-  $('comparison-filter').value='all';$('comparison-search').value='';$('comparison-order').value='category';load(demo);
+  $('comparison-filter').value='all';$('comparison-search').value='';$('comparison-order').value='category';$('comparison-increases').checked=false;load(demo);
 });
 function filterComparison(){comparisonPage=0;renderComparison();}
 $('comparison-filter').addEventListener('change',filterComparison);
 $('comparison-order').addEventListener('change',filterComparison);
+$('comparison-increases').addEventListener('change',filterComparison);
 $('comparison-search').addEventListener('input',filterComparison);
 $('comparison-clear').addEventListener('click',()=>{
  $('comparison-search').value='';$('comparison-search').focus();filterComparison();
@@ -150,7 +154,7 @@ $('comparison-next').addEventListener('click',()=>{comparisonPage++;renderCompar
 
 $('comparison-download').addEventListener('click',()=>{
   if(!data||!baseline)return;
-  const rows=selectComparison(changes,$('comparison-filter').value,$('comparison-search').value);
+  const rows=visibleComparison();
   if(!rows.length)return;
   downloadFile(comparisonCSV(rows),'text/csv;charset=utf-8','pulso-qa-comparacion.csv');
   $('comparison-export-status').textContent=`Comparación preparada: ${rows.length} ${rows.length===1?'grupo':'grupos'}.`;

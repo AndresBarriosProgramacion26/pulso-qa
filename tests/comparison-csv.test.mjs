@@ -35,3 +35,20 @@ test('busca nombre, clase y ruta sin cambiar identidades ni leer diagnósticos',
  const csv=comparisonCSV(selectComparison(groups,'missing','Calculo'));
  assert(csv.includes('Cálculo anterior')&&!csv.includes('Novedades')&&!csv.includes('SECRETO'));
 });
+
+test('solo incluye aumentos medibles y combina el filtro con búsqueda y tipo',()=>{
+ const previous=[make('Aumento','passed',{seconds:0}),make('Igual','passed',{seconds:2}),
+   make('Baja','failed',{seconds:2}),make('Ausente','passed',{seconds:null}),
+   make('Omitida','skipped',{seconds:0}),make('Duplicada','passed',{seconds:0}),make('Duplicada','passed',{seconds:0})];
+ const current=[make('Aumento','failed',{seconds:1}),make('Igual','passed',{seconds:2}),
+   make('Baja','passed',{seconds:1}),make('Ausente','passed',{seconds:2}),
+   make('Omitida','passed',{seconds:2}),make('Duplicada','passed',{seconds:3}),make('Nueva','failed',{seconds:7})];
+ const all=compareReports(previous,current);
+ const filtered=selectComparison(all,'all','',true);
+ assert.deepEqual(filtered.map(change=>change.after[0].name),['Aumento']);
+ assert.equal(selectComparison(all,'new','aumento',true).length,1);
+ assert.equal(selectComparison(all,'fixed','',true).length,0);
+ assert.equal(selectComparison(all,'all','duplicada',true).length,0);
+ assert.equal(selectComparison(all,'all','',false).length,7);
+ assert(!comparisonCSV(filtered).includes('Nueva'));
+});

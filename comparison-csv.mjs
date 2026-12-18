@@ -1,8 +1,8 @@
-import {changeLabels,statuses,normalizeSearch,matchesCaseSearch} from './model.mjs';
+import {changeLabels,statuses,normalizeSearch,matchesCaseSearch,comparisonTiming} from './model.mjs';
 
-export function selectComparison(changes,kind='all',search=''){
+export function selectComparison(changes,kind='all',search='',increasesOnly=false){
  const query=normalizeSearch(search);
- return changes.filter(change=>(kind==='all'||change.kind===kind)&&(!query||change.before.some(item=>matchesCaseSearch(item,query))||change.after.some(item=>matchesCaseSearch(item,query))));
+ return changes.filter(change=>(kind==='all'||change.kind===kind)&&(!increasesOnly||(comparisonTiming(change)?.delta??0)>0)&&(!query||change.before.some(item=>matchesCaseSearch(item,query))||change.after.some(item=>matchesCaseSearch(item,query))));
 }
 function excelText(value){
  let s=String(value??'');
