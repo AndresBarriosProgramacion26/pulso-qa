@@ -81,7 +81,8 @@ function resetComparison(){
   renderComparison();
 }
 function visibleComparison(){
-  return selectComparison(changes,$('comparison-filter').value,$('comparison-search').value,$('comparison-increases').checked);
+  return selectComparison(changes,$('comparison-filter').value,$('comparison-search').value,
+    $('comparison-increases').checked,Number($('comparison-minimum').value));
 }
 function renderComparison(){
   $('comparison').hidden=!data||!baseline;
@@ -93,6 +94,7 @@ function renderComparison(){
     return;
   }
   const search=$('comparison-search').value;
+  $('comparison-minimum').disabled=!$('comparison-increases').checked;
   const visible=orderComparison(visibleComparison(),$('comparison-order').value);
   $('comparison-clear').disabled=!search;
   $('comparison-download').disabled=!visible.length;
@@ -139,12 +141,13 @@ $('compare-demo').addEventListener('click',()=>{
     <testcase name="Caso retirado"/>
     <testcase name="Validar referencia"/><testcase name="Validar referencia"/>
   </testsuite>`);
-  $('comparison-filter').value='all';$('comparison-search').value='';$('comparison-order').value='category';$('comparison-increases').checked=false;load(demo);
+  $('comparison-filter').value='all';$('comparison-search').value='';$('comparison-order').value='category';$('comparison-increases').checked=false;$('comparison-minimum').value='0';load(demo);
 });
 function filterComparison(){comparisonPage=0;renderComparison();}
 $('comparison-filter').addEventListener('change',filterComparison);
 $('comparison-order').addEventListener('change',filterComparison);
 $('comparison-increases').addEventListener('change',filterComparison);
+$('comparison-minimum').addEventListener('change',filterComparison);
 $('comparison-search').addEventListener('input',filterComparison);
 $('comparison-clear').addEventListener('click',()=>{
  $('comparison-search').value='';$('comparison-search').focus();filterComparison();

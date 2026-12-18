@@ -156,6 +156,8 @@ try:
                 rows=list(csv.DictReader(handle))
             assert len(rows)==42 and rows[0]["Prueba"]=="Caso 0" and rows[-1]["Prueba"]=="Caso z"
             delta_filter=page.get_by_role("checkbox",name="Solo aumentos de duración")
+            minimum=page.get_by_label("Aumento mínimo")
+            assert minimum.is_disabled()
             totals=page.locator("#comparison-summary").inner_text()
             delta_filter.press("Space")
             assert delta_filter.is_checked() and delta_filter.evaluate("el=>el===document.activeElement")
@@ -165,11 +167,26 @@ try:
                 export.press("Enter")
             with event.value.path().open(encoding="utf-8-sig",newline="") as handle:
                 assert [row["Prueba"] for row in csv.DictReader(handle)]==["Caso z"]
+            minimum.press("End")
+            assert minimum.input_value()=="10000"
+            assert minimum.evaluate("el=>el===document.activeElement")
+            assert export.is_disabled() and titles.count()==0
+            minimum.press("ArrowUp")
+            assert minimum.input_value()=="5000"
+            assert titles.all_text_contents()==["Caso z"]
+            with page.expect_download() as event:
+                export.press("Enter")
+            with event.value.path().open(encoding="utf-8-sig",newline="") as handle:
+                assert [row["Prueba"] for row in csv.DictReader(handle)]==["Caso z"]
+            assert page.locator("#comparison-summary").inner_text()==totals
             search.fill("Caso 0")
             assert page.get_by_text("Ningún aumento de duración coincide con estos filtros.").is_visible()
             assert export.is_disabled()
             delta_filter.press("Space")
+            assert minimum.is_disabled() and minimum.input_value()=="5000"
             assert titles.all_text_contents()==["Caso 0"]
+            page.locator("#compare-demo").press("Enter")
+            assert minimum.is_disabled() and minimum.input_value()=="0"
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         for width in (390,1280):
             page.set_viewport_size({"width":width,"height":850})
