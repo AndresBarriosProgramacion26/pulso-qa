@@ -77,6 +77,12 @@ export function summarize(cases) {
   return totals;
 }
 
+// Include only counters. Never carry names, filter text or diagnostics into the file.
+export function reportSelectionSummary(cases) {
+  const measured = cases.filter(item => Number.isFinite(item.seconds) && item.seconds >= 0 && item.status !== 'skipped').length;
+  return { version:1, total:cases.length, statuses:summarize(cases), times:{measured, notMeasured:cases.length-measured} };
+}
+
 export const changeLabels = {new:'Nuevos fallos',fixed:'Corregidos',persistent:'Fallos persistentes',missing:'No aparecen ahora',ambiguous:'Sin emparejar',other:'Sin alerta de fallo'};
 const bad=status=>status==='failed'||status==='error';
 export function compareReports(before,after){

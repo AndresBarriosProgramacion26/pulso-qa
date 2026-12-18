@@ -38,3 +38,5 @@ Carga el informe actual arriba y el anterior en **Comparación de informes**, o 
 Con la casilla activa, selecciona **Aumento mínimo** para incluir solo aumentos que alcancen ese límite, redondeados al milisegundo más cercano. El mismo mínimo se usa al descargar el CSV y no cambia el resumen global.
 
 **Descargar duraciones CSV:** guarda los tiempos anterior y actual, y su diferencia con signo en segundos. Usa los filtros y el orden de la lista, incluye todas las páginas y omite las parejas ambiguas, omitidas o sin tiempo válido. Incluye nombres de pruebas, clases y suites; no incluye archivos originales ni diagnósticos. El CSV de comparación y el resumen global no cambian.
+
+**Descargar resumen filtrado JSON:** guarda los conteos por estado y cuántos casos tienen duración válida en el informe actual. Usa los filtros activos de todas las páginas. Las pruebas omitidas no cuentan como medidas, aunque declaren un tiempo. No incluye nombres, búsquedas ni diagnósticos. No requiere un informe anterior.
