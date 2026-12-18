@@ -28,3 +28,5 @@ Comparación → filtro y búsqueda → orden opcional por diferencia → 40 gru
 **Filtro por suite:** selector nativo junto a Estado. Las rutas XML exactas son la clave; las suites sin nombre tienen una etiqueta explícita. Se indica total y problemas, con empates en orden del informe. Cambiar el filtro vuelve a la página 1 sin mover el foco; al cargar otro informe se vuelve a Todas. No cambia datos globales ni exportaciones.
 
 **Búsqueda en el informe actual:** Resultados → buscar nombre, suite o clase. Comparte la normalización con la búsqueda de comparación, pero los campos y filtros son independientes. Aplica antes de ordenar y paginar; devuelve a la primera página. Limpiar recupera el foco en el campo. No cambia la identidad de los casos, métricas ni descargas.
+
+**Aumentos de duración:** casilla nativa de 44 px en Comparación. Los aumentos entre parejas medibles se filtran junto con el texto y el tipo antes de ordenar/paginar. Al alternar, vuelve a la página 1 sin perder el foco. El CSV usa la misma selección; los conteos globales no cambian.
