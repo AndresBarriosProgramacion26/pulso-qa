@@ -32,3 +32,5 @@ Comparación → filtro y búsqueda → orden opcional por diferencia → 40 gru
 **Aumentos de duración:** casilla nativa de 44 px en Comparación. Los aumentos entre parejas medibles se filtran junto con el texto y el tipo antes de ordenar/paginar. Al alternar, vuelve a la página 1 sin perder el foco. El CSV usa la misma selección; los conteos globales no cambian.
 
 **Aumento mínimo:** selector nativo junto a la casilla. Al desmarcarla se ignora el mínimo sin borrar la selección, y al cargar el ejemplo se restablece. Cambiar el mínimo conserva el foco, vuelve a la primera página y actualiza la lista y el CSV juntos. Se usa el aumento redondeado al milisegundo, sin alterar métricas ni datos originales.
+
+**CSV de duraciones:** acción independiente en Comparación, desactivada cuando los filtros no dejan parejas con tiempos comparables. Exporta en el orden visible antes de paginar. Mantiene el foco en el botón y anuncia la cantidad preparada. Usa segundos numéricos, protege las etiquetas de fórmulas y no incluye diagnósticos.
